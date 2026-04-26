@@ -25,6 +25,18 @@ import faEnrollmentsRoutes from './routes/fa.enrollments.js';
 import studentCoursesRoutes from './routes/student.courses.js';
 import studentEnrollmentsRoutes from './routes/student.enrollments.js';
 
+import studentAvailableCourses from './routes/studentAvailableCourses.js';
+import studentAcademicRecord from './routes/studentAcademicRecord.js';
+
+import instructorCourses from './routes/instructor.courses.js';
+import instructorEnrollments from './routes/instructor.enrollments.js';
+
+import studentRoutes from './routes/student.js';
+
+import systemRoutes from './routes/system.js';
+import adminRoutes from './routes/admin.js';
+
+
 const app = express();
 
 /* ---------- Global Middleware ---------- */
@@ -69,6 +81,20 @@ app.use('/fa/enrollments', faEnrollmentsRoutes);
 /* ---------- Student Routes ---------- */
 app.use('/student/courses', studentCoursesRoutes);
 app.use('/student/enrollments', studentEnrollmentsRoutes);
+
+app.use('/student/available-courses', studentAvailableCourses);
+app.use('/student/academic-record', studentAcademicRecord);
+
+// app.use('/debug', debugSystemSettings);
+
+app.use('/instructor/courses', instructorCourses);
+app.use('/instructor/enrollments', instructorEnrollments);
+
+app.use('/student', studentRoutes);
+
+
+app.use('/system', systemRoutes);
+app.use('/admin', adminRoutes);
 
 /* ---------- Server ---------- */
 const PORT = process.env.PORT || 8000;

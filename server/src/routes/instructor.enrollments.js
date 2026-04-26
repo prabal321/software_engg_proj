@@ -169,4 +169,94 @@ router.patch(
   }
 );
 
+router.patch(
+  '/:enrollmentId/grade',
+  authMiddleware,
+  requireRole('instructor'),
+  async (req, res) => {
+    try {
+      const { enrollmentId } = req.params;
+      const { grade_letter } = req.body;
+
+      const gradeMap = {
+        'A': 10,
+        'A-': 9,
+        'B': 8,
+        'B-': 7,
+        'C': 6,
+        'C-': 5,
+        'D': 4,
+      };
+
+      const grade_points = gradeMap[grade_letter];
+      if (!grade_points) {
+        return res.status(400).json({ error: 'Invalid grade' });
+      }
+
+      /* ================= FETCH ENROLLMENT ================= */
+
+      const { data: enrollment, error: fetchErr } = await supabase
+        .from('course_enrollments')
+        .select(`
+          id,
+          student_id,
+          status,
+          course:courses (
+            instructor_id
+          )
+        `)
+        .eq('id', enrollmentId)
+        .single();
+
+      if (fetchErr || !enrollment) {
+        return res.status(404).json({ error: 'Enrollment not found' });
+      }
+
+      if (enrollment.course.instructor_id !== req.user.id) {
+        return res.status(403).json({ error: 'Not authorized' });
+      }
+
+      /* ================= UPDATE ENROLLMENT ================= */
+
+      const { error: updateErr } = await supabase
+        .from('course_enrollments')
+        .update({
+          grade_letter,
+          grade_points,
+          status: 'completed',
+        })
+        .eq('id', enrollmentId);
+
+      if (updateErr) {
+        return res.status(500).json({ error: updateErr.message });
+      }
+
+      /* ================= RECALCULATE CGPA + CREDITS ================= */
+
+      const { error: rpcErr } = await supabase.rpc(
+        'recalculate_student_cgpa',
+        { p_student_id: enrollment.student_id }
+      );
+
+      if (rpcErr) {
+        return res.status(500).json({ error: rpcErr.message });
+      }
+
+      return res.json({
+        message: 'Grade submitted and student CGPA/credits updated',
+      });
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'Failed to grade student' });
+    }
+  }
+);
+
+
+
+
+
+
+
+
 export default router;

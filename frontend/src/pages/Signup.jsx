@@ -1,20 +1,52 @@
 import { useState } from 'react';
-import { apiRequest } from '../api';
 
-export default function Signup({ goToLogin }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('student');
+export default function Signup({ onSignupSuccess }) {
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+    role: 'student',
+    branch: '',
+    batch: '',
+  });
+
   const [message, setMessage] = useState('');
 
-  const handleSignup = async () => {
+  const branches = ['CSE', 'EE', 'AI', 'M&C', 'Civil', 'Chem', 'Mech'];
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
     try {
-      await apiRequest('/auth/signup', {
+      const payload = {
+        email: form.email,
+        password: form.password,
+        role: form.role,
+      };
+
+      // 👇 send academic data only for students
+      if (form.role === 'student') {
+        payload.branch = form.branch;
+        payload.batch = parseInt(form.batch, 10);
+      }
+
+      const res = await fetch('http://127.0.0.1:8000/auth/signup', {
         method: 'POST',
-        body: JSON.stringify({ email, password, role }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
 
-      setMessage('Signup successful. Please login.');
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Signup failed');
+      }
+
+      setMessage('Signup successful');
+      onSignupSuccess(data);
     } catch (err) {
       setMessage(err.message);
     }
@@ -22,50 +54,82 @@ export default function Signup({ goToLogin }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-6 rounded shadow w-96">
-        <h2 className="text-xl font-bold mb-4">Signup</h2>
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white p-6 rounded shadow w-96"
+      >
+        <h2 className="text-xl font-bold mb-4">Sign Up</h2>
+
+        {message && <p className="mb-3 text-blue-600">{message}</p>}
 
         <input
-          className="w-full border p-2 rounded mb-3"
+          name="email"
+          type="email"
           placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={form.email}
+          onChange={handleChange}
+          className="w-full mb-3 p-2 border rounded"
+          required
         />
 
         <input
+          name="password"
           type="password"
-          className="w-full border p-2 rounded mb-3"
           placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          value={form.password}
+          onChange={handleChange}
+          className="w-full mb-3 p-2 border rounded"
+          required
         />
 
         <select
-          className="w-full border p-2 rounded mb-4"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
+          name="role"
+          value={form.role}
+          onChange={handleChange}
+          className="w-full mb-3 p-2 border rounded"
         >
           <option value="student">Student</option>
           <option value="instructor">Instructor</option>
           <option value="fa">Faculty Advisor</option>
         </select>
 
+        {/* 👇 STUDENT-ONLY FIELDS */}
+        {form.role === 'student' && (
+          <>
+            <select
+              name="branch"
+              value={form.branch}
+              onChange={handleChange}
+              className="w-full mb-3 p-2 border rounded"
+              required
+            >
+              <option value="">Select Branch</option>
+              {branches.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+
+            <input
+              name="batch"
+              type="number"
+              placeholder="Batch (e.g. 2023)"
+              value={form.batch}
+              onChange={handleChange}
+              className="w-full mb-3 p-2 border rounded"
+              required
+            />
+          </>
+        )}
+
         <button
-          onClick={handleSignup}
+          type="submit"
           className="w-full bg-black text-white py-2 rounded"
         >
-          Signup
+          Create Account
         </button>
-
-        <p
-          onClick={goToLogin}
-          className="text-sm text-blue-600 mt-4 cursor-pointer"
-        >
-          Already have an account? Login
-        </p>
-
-        {message && <p className="mt-3 text-sm">{message}</p>}
-      </div>
+      </form>
     </div>
   );
 }

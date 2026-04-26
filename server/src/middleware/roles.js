@@ -7,6 +7,7 @@ export const ROLES = {
   STUDENT: 'student',
   INSTRUCTOR: 'instructor',
   FA: 'fa', // change ONLY if your enum uses something else
+  ADMIN: 'admin',
 };
 
 /**

@@ -19,7 +19,7 @@ const supabase = createClient(
   process.env.SUPABASE_ANON_KEY
 );
 
-const email = 'prabal.iitrpr+fa@gmail.com'; // CHANGE
+const email = 'prabal.iitrpr+i@gmail.com'; // CHANGE
 const password = 'Prabalaarish@123';          // CHANGE
 
 const { data, error } = await supabase.auth.signInWithPassword({
