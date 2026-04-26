@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export default function FADashboard({ onLogout }) {
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
   const [view, setView] = useState('courses'); // courses | enrollments
   const [courses, setCourses] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -13,7 +14,7 @@ export default function FADashboard({ onLogout }) {
   const fetchPendingCourses = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:8000/fa/courses/pending',
+        `${API_BASE_URL}/fa/courses/pending`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -30,7 +31,7 @@ export default function FADashboard({ onLogout }) {
 
   const approveCourse = async (courseId) => {
     await fetch(
-      `http://127.0.0.1:8000/fa/courses/${courseId}/approve`,
+      `${API_BASE_URL}/fa/courses/${courseId}/approve`,
       {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
@@ -41,7 +42,7 @@ export default function FADashboard({ onLogout }) {
 
   const rejectCourse = async (courseId) => {
     await fetch(
-      `http://127.0.0.1:8000/fa/courses/${courseId}/reject`,
+      `${API_BASE_URL}/fa/courses/${courseId}/reject`,
       {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
@@ -55,7 +56,7 @@ export default function FADashboard({ onLogout }) {
   const fetchPendingEnrollments = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:8000/fa/enrollments/pending',
+        `${API_BASE_URL}/fa/enrollments/pending`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -73,7 +74,7 @@ export default function FADashboard({ onLogout }) {
 
   const approveEnrollment = async (id) => {
     await fetch(
-      `http://127.0.0.1:8000/fa/enrollments/${id}/approve`,
+      `${API_BASE_URL}/fa/enrollments/${id}/approve`,
       {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },
@@ -84,7 +85,7 @@ export default function FADashboard({ onLogout }) {
 
   const rejectEnrollment = async (id) => {
     await fetch(
-      `http://127.0.0.1:8000/fa/enrollments/${id}/reject`,
+      `${API_BASE_URL}/fa/enrollments/${id}/reject`,
       {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export default function AdminDashboard({ onLogout }) {
   const token = localStorage.getItem('access_token');
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   const [tab, setTab] = useState('overview');
   const [message, setMessage] = useState('');
@@ -26,7 +27,7 @@ export default function AdminDashboard({ onLogout }) {
     };
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000${endpointMap[targetTab]}`, {
+      const res = await fetch(`${API_BASE_URL}${endpointMap[targetTab]}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

@@ -4,6 +4,7 @@ const ANNOUNCEMENT_SEEN_KEY = 'announcement_seen_by_course';
 
 export default function StudentDashboard({ onLogout }) {
   const token = localStorage.getItem('access_token');
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   /* ================= VIEW STATE ================= */
   const [activeView, setActiveView] = useState('current'); // current | record
@@ -98,7 +99,7 @@ export default function StudentDashboard({ onLogout }) {
       enrolledCourses.map(async (course) => {
         try {
           const res = await fetch(
-            `http://127.0.0.1:8000/student/courses/${course.course_id}/announcements`,
+            `${API_BASE_URL}/student/courses/${course.course_id}/announcements`,
             { headers: { Authorization: `Bearer ${token}` } }
           );
 
@@ -133,7 +134,7 @@ export default function StudentDashboard({ onLogout }) {
       setLoadingCourses(true);
 
       const res = await fetch(
-        'http://127.0.0.1:8000/student/available-courses',
+        `${API_BASE_URL}/student/available-courses`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -153,7 +154,7 @@ export default function StudentDashboard({ onLogout }) {
   const enroll = async (courseId) => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:8000/student/enrollments',
+        `${API_BASE_URL}/student/enrollments`,
         {
           method: 'POST',
           headers: {
@@ -179,7 +180,7 @@ export default function StudentDashboard({ onLogout }) {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/student/courses/${courseId}/announcements`,
+        `${API_BASE_URL}/student/courses/${courseId}/announcements`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -210,7 +211,7 @@ export default function StudentDashboard({ onLogout }) {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/student/courses/${courseId}/attendance`,
+        `${API_BASE_URL}/student/courses/${courseId}/attendance`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -259,7 +260,7 @@ export default function StudentDashboard({ onLogout }) {
   const fetchStudentSummary = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:8000/student/profile',
+        `${API_BASE_URL}/student/profile`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -279,7 +280,7 @@ export default function StudentDashboard({ onLogout }) {
       setLoadingRecord(true);
 
       const res = await fetch(
-        'http://127.0.0.1:8000/student/academic-record',
+        `${API_BASE_URL}/student/academic-record`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export default function StudentCurrentSemester() {
   const token = localStorage.getItem('access_token');
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   const [courses, setCourses] = useState([]);
   const [semester, setSemester] = useState('');
@@ -10,7 +11,7 @@ export default function StudentCurrentSemester() {
   const fetchCourses = async () => {
     try {
       const res = await fetch(
-        'http://127.0.0.1:8000/student/available-courses',
+        `${API_BASE_URL}/student/available-courses`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

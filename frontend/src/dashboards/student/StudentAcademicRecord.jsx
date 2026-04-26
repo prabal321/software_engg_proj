@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export default function StudentAcademicRecord() {
   const token = localStorage.getItem('access_token');
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   const [records, setRecords] = useState([]);
   const [cgpa, setCgpa] = useState(0);
@@ -10,7 +11,7 @@ export default function StudentAcademicRecord() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/student/academic-record', {
+    fetch(`${API_BASE_URL}/student/academic-record`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export default function InstructorDashboard({ onLogout }) {
   const token = localStorage.getItem('access_token');
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
   /* ================= STATE ================= */
   const [activeTab, setActiveTab] = useState('current'); // current | record | create
@@ -54,7 +55,7 @@ export default function InstructorDashboard({ onLogout }) {
   /* ================= FETCH CURRENT SEMESTER ================= */
 
   const fetchCurrentSemester = async () => {
-    const res = await fetch('http://127.0.0.1:8000/system/current-semester', {
+    const res = await fetch(`${API_BASE_URL}/system/current-semester`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
@@ -64,7 +65,7 @@ export default function InstructorDashboard({ onLogout }) {
   /* ================= FETCH COURSES ================= */
 
   const fetchCourses = async () => {
-    const res = await fetch('http://127.0.0.1:8000/instructor/courses', {
+    const res = await fetch(`${API_BASE_URL}/instructor/courses`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
@@ -75,7 +76,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const fetchRequests = async () => {
     const res = await fetch(
-      'http://127.0.0.1:8000/instructor/enrollments/requests',
+      `${API_BASE_URL}/instructor/enrollments/requests`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     const data = await res.json();
@@ -95,7 +96,7 @@ export default function InstructorDashboard({ onLogout }) {
   const fetchRequestsForCourse = async (courseId) => {
     setRequests(null); // reset before fetch
     const res = await fetch(
-      'http://127.0.0.1:8000/instructor/enrollments/requests',
+      `${API_BASE_URL}/instructor/enrollments/requests`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     const data = await res.json();
@@ -111,7 +112,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const fetchStudents = async (courseId) => {
     const res = await fetch(
-      `http://127.0.0.1:8000/instructor/courses/${courseId}/students`,
+      `${API_BASE_URL}/instructor/courses/${courseId}/students`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     const data = await res.json();
@@ -124,7 +125,7 @@ export default function InstructorDashboard({ onLogout }) {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/instructor/courses/${courseId}/attendance`,
+        `${API_BASE_URL}/instructor/courses/${courseId}/attendance`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -176,7 +177,7 @@ export default function InstructorDashboard({ onLogout }) {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/instructor/courses/${courseId}/announcements`,
+        `${API_BASE_URL}/instructor/courses/${courseId}/announcements`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -208,7 +209,7 @@ export default function InstructorDashboard({ onLogout }) {
     setAnnouncementMessage('');
 
     const res = await fetch(
-      `http://127.0.0.1:8000/instructor/courses/${selectedCourse.id}/announcements`,
+      `${API_BASE_URL}/instructor/courses/${selectedCourse.id}/announcements`,
       {
         method: 'POST',
         headers: {
@@ -244,7 +245,7 @@ export default function InstructorDashboard({ onLogout }) {
     setAttendanceMessage('');
 
     const res = await fetch(
-      `http://127.0.0.1:8000/instructor/courses/${selectedCourse.id}/attendance/classes`,
+      `${API_BASE_URL}/instructor/courses/${selectedCourse.id}/attendance/classes`,
       {
         method: 'POST',
         headers: {
@@ -291,7 +292,7 @@ export default function InstructorDashboard({ onLogout }) {
     }));
 
     const res = await fetch(
-      `http://127.0.0.1:8000/instructor/courses/${selectedCourse.id}/attendance/classes/${classId}/records`,
+      `${API_BASE_URL}/instructor/courses/${selectedCourse.id}/attendance/classes/${classId}/records`,
       {
         method: 'PATCH',
         headers: {
@@ -317,7 +318,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const approveRequest = async (id) => {
     await fetch(
-      `http://127.0.0.1:8000/instructor/enrollments/${id}/approve`,
+      `${API_BASE_URL}/instructor/enrollments/${id}/approve`,
       { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }
     );
     fetchRequestsForCourse(selectedCourse.id);
@@ -326,7 +327,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const rejectRequest = async (id) => {
     await fetch(
-      `http://127.0.0.1:8000/instructor/enrollments/${id}/reject`,
+      `${API_BASE_URL}/instructor/enrollments/${id}/reject`,
       { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }
     );
     fetchRequestsForCourse(selectedCourse.id);
@@ -337,7 +338,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const gradeStudent = async (enrollmentId, grade_letter) => {
     await fetch(
-      `http://127.0.0.1:8000/instructor/enrollments/${enrollmentId}/grade`,
+      `${API_BASE_URL}/instructor/enrollments/${enrollmentId}/grade`,
       {
         method: 'PATCH',
         headers: {
@@ -354,7 +355,7 @@ export default function InstructorDashboard({ onLogout }) {
 
   const createCourse = async () => {
     const res = await fetch(
-      'http://127.0.0.1:8000/instructor/courses',
+      `${API_BASE_URL}/instructor/courses`,
       {
         method: 'POST',
         headers: {
@@ -409,7 +410,7 @@ export default function InstructorDashboard({ onLogout }) {
       const counts = {};
       for (const c of currentSemesterCourses) {
         const res = await fetch(
-          `http://127.0.0.1:8000/instructor/courses/${c.id}/students`,
+          `${API_BASE_URL}/instructor/courses/${c.id}/students`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const data = await res.json();
